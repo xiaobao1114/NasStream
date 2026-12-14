@@ -1,0 +1,79 @@
+# ==============================================================================
+# NasStream Configuration Example / NasStream 配置文件示例
+#
+# Copy this file to `config.yaml` and edit your media library paths:
+#   cp config.example.yaml config.yaml
+#
+# Environment variable overrides (higher priority than config.yaml):
+#   NASSTREAM_CONFIG            Path to config.yaml
+#   NASSTREAM_HOST              Bind host (default: 0.0.0.0)
+#   NASSTREAM_PORT              Listen port (default: 18888)
+#   NASSTREAM_API_TOKEN         Optional remote access token
+#   NASSTREAM_LAN_NO_AUTH       true/false (default: true)
+#   NASSTREAM_SHARE_BASE_URL    Public base URL for temporary H5 share links
+#   NASSTREAM_DATA_DIR          Data directory for DB/cache/shares/apks
+#   NASSTREAM_MEDIA_DIR         Zero-config mode: mount/point directly to a media dir
+# ==============================================================================
+
+server:
+  host: "0.0.0.0"
+  port: 18888
+  # Optional access token (Bearer / X-Media-Token / Cookie).
+  # Leave empty ("") for open access on trusted LAN/VPN.
+  api_token: ""
+  # Allow passwordless access from private LAN IPs (10.x / 172.16-31.x / 192.168.x / 127.0.0.1)
+  # even when `api_token` is configured for public WAN HTTPS access.
+  lan_no_auth: true
+  # Optional public base URL for temporary H5 share links (e.g. https://share.example.com).
+  # When configured, requests arriving on this host are strictly isolated to `/s/<token>` only.
+  share_public_base_url: ""
+
+storage:
+  # Stores library_state.db (SQLite WAL), cache/thumbs, cache/live_subs, shares.json, apks/
+  # 建议放在 SSD 目录以加速封面缓存与毫秒级冷启动
+  data_dir: "./data"
+
+# Media Libraries / 媒体库目录（可自由增删多个目录）
+libraries:
+  - id: "clips"
+    name: "Short Clips"        # 短视频/随手拍目录
+    path: "/media/clips"
+    kind: "short"              # short: 短视频流（按帧抽封面） | library: 影视库（解析 NFO/海报/背景图）
+    readonly: false            # false 允许手动或自动清理；true 彻底禁止任何删除操作
+
+  - id: "library"
+    name: "Movies & Shows"     # 长视频/电影/纪录片/蓝光库
+    path: "/media/library"
+    kind: "library"            # 支持 Kodi/Emby .nfo 演职员/标签/简介、poster/fanart 及外挂字幕
+    readonly: true             # 默认只读保护，防止误删珍贵媒体
+
+# Optional Real-Time AI Bilingual Subtitles / 可选：实时 AI 双语字幕
+# Requires a Whisper-compatible ASR API + an OpenAI-compatible LLM endpoint.
+ai_subtitle:
+  enabled: false
+  min_duration_sec: 300        # Only trigger AI subtitles for videos >= 300s (or kind: library)
+  default_lang: "auto"         # auto / en / ja / ko / zh
+  asr_url: ""                  # e.g. https://api.openai.com/v1 or your self-hosted faster-whisper server
+  asr_api_key: ""
+  asr_model: "whisper-1"
+  llm_url: ""                  # e.g. https://api.openai.com/v1 or https://api.deepseek.com/v1 or Ollama http://127.0.0.1:11434/v1
+  llm_api_key: ""
+  llm_model: "gpt-4o-mini"
+  target_lang: "Simplified Chinese"
+
+# Optional Auto-Cleanup Policy / 可选：已看未赞自动清理（默认关闭 + dry_run 安全模式）
+# NEVER touches unwatched videos or readonly libraries!
+# Watch history & SSD cover thumbnails are permanently preserved even after files are cleaned.
+auto_cleanup:
+  enabled: false               # Disabled by default for safety / 默认关闭
+  days: 7                      # Clean watched items older than N days if unprotected
+  protect_liked: true          # 👍 Liked videos are never auto-cleaned
+  protect_favorited: true      # ⭐ Favorited videos are never auto-cleaned
+  dry_run: true                # Safe default: preview only until explicitly set to false
+  qbittorrent:
+    enabled: false             # Optional: also remove single-video seeding torrents & download hardlinks
+    url: ""                    # e.g. http://127.0.0.1:8080
+    username: ""
+    password: ""
+    download_root: ""          # Host path to qBittorrent download folder (for hardlink cleanup)
+    container_download_root: "/downloads"

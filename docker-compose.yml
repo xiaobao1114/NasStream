@@ -1,0 +1,29 @@
+services:
+  nasstream:
+    build: .
+    image: nasstream:latest
+    container_name: nasstream
+    restart: unless-stopped
+    ports:
+      - "18888:18888"
+    environment:
+      # Zero-config mode: works out of the box without editing config.yaml!
+      # To use multi-library config.yaml, uncomment the config.yaml volume below
+      # and remove NASSTREAM_MEDIA_DIR.
+      - NASSTREAM_MEDIA_DIR=/media
+      - NASSTREAM_DATA_DIR=/data
+      - NASSTREAM_PORT=18888
+      # Optional: set an API token for public HTTPS access (LAN stays passwordless by default)
+      # - NASSTREAM_API_TOKEN=change-me-to-a-strong-random-token
+      # - NASSTREAM_SHARE_BASE_URL=https://share.example.com
+      - TZ=Asia/Shanghai
+    volumes:
+      # 1) Change `/path/to/your/videos` to your NAS video directory:
+      - /path/to/your/videos:/media
+      # 2) Persistent database, SSD thumbnail cache, shares & OTA APKs:
+      - ./data:/data
+      # 3) Optional: mount custom multi-library config.yaml:
+      # - ./config.yaml:/app/config.yaml:ro
+    # Optional: pass Intel/AMD VAAPI GPU device for hardware-accelerated /transcode/ fallback
+    # devices:
+    #   - /dev/dri:/dev/dri

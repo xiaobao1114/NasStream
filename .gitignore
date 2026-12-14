@@ -1,0 +1,44 @@
+# Runtime configuration & secrets
+config.yaml
+.env
+*.env
+cookies.txt
+shares.json
+
+# Runtime data, database & caches
+data/
+cache/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Android / Gradle / IDE
+*.apk
+*.aab
+*.keystore
+*.jks
+local.properties
+android/local.properties
+build/
+**/build/
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+.idea/
+*.iml
+captures/
+.cxx/
+
+# OS files
+.DS_Store
+Thumbs.db
